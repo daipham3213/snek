@@ -2,7 +2,7 @@
 
 A snake game for the browser. The game logic is written in Rust and compiled to WebAssembly. It ships as `snek-wasm`, a `<snek-game>` web component that works in plain HTML, React, Vue and other frameworks. It plays with the keyboard or with swipes on a phone.
 
-To use it in an app, see the [package README](packages/snek-wasm/README.md).
+Play it at **[daipham3213.github.io/snek](https://daipham3213.github.io/snek/)**. To use it in an app, see the [package README](packages/snek-wasm/README.md).
 
 ## Layout
 

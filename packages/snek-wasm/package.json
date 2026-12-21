@@ -10,6 +10,11 @@
     "custom-element"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daipham3213/snek.git",
+    "directory": "packages/snek-wasm"
+  },
   "type": "module",
   "files": [
     "dist",

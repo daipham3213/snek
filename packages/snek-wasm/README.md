@@ -2,6 +2,8 @@
 
 A snake game as a web component. The game logic is written in Rust and compiled to WebAssembly. The wasm is inlined in the package, so it needs no bundler config and no extra files to serve.
 
+[Play the demo](https://daipham3213.github.io/snek/)
+
 ```sh
 pnpm add snek-wasm
 ```
