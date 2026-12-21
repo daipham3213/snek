@@ -1,32 +1,52 @@
+import "./style.css";
+
+// Mirrors the extern "C" functions in ../../src/lib.rs.
+interface SnekExports {
+  memory: WebAssembly.Memory;
+  init(seed: number): void;
+  turn(dir: Dir): void;
+  tick(): number; // 0 alive, 1 dead, 2 ate
+  score(): number;
+  width(): number;
+  height(): number;
+  cells_ptr(): number; // W*H bytes: 0 empty, 1 body, 2 head, 3 food
+}
+
+type Dir = 0 | 1 | 2 | 3; // up, right, down, left
+type State = "ready" | "play" | "over";
+
 const STEP_MS = 125; // 8 ticks/s
 const SWIPE_PX = 24;
-const KEYS = {
+const DEAD = 1;
+const KEYS: Record<string, Dir> = {
   ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1,
   ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3,
 };
-const DEAD = 1;
 
-const { instance } = await WebAssembly.instantiateStreaming(fetch(new URL("./snek.wasm", import.meta.url)));
-const wasm = instance.exports;
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch(new URL("./snek.wasm", import.meta.url)),
+);
+const wasm = instance.exports as unknown as SnekExports;
 const W = wasm.width(), H = wasm.height();
 
-const canvas = document.getElementById("board");
-const ctx = canvas.getContext("2d");
-const scoreEl = document.getElementById("score");
-const bestEl = document.getElementById("best");
-const statusEl = document.getElementById("status");
+const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const canvas = el<HTMLCanvasElement>("board");
+const ctx = canvas.getContext("2d")!;
+const scoreEl = el("score");
+const bestEl = el("best");
+const statusEl = el("status");
 const css = getComputedStyle(document.documentElement);
-const color = (n) => css.getPropertyValue(n).trim();
+const color = (name: string) => css.getPropertyValue(name).trim();
 const COLORS = [color("--ghost"), color("--snake"), color("--head"), color("--food")];
 
 let best = Number(localStorage.getItem("snek-best")) || 0;
-let state = "ready"; // ready | play | over
+let state: State = "ready";
 let acc = 0, last = 0;
 
-function counter(el, n) {
+function counter(target: HTMLElement, n: number) {
   const s = String(n).padStart(3, "0");
   const lit = s.replace(/^0+(?=.)/, "");
-  el.innerHTML = `<span class="off">${s.slice(0, s.length - lit.length)}</span>${lit}`;
+  target.innerHTML = `<span class="off">${s.slice(0, s.length - lit.length)}</span>${lit}`;
 }
 
 function reset() {
@@ -38,7 +58,7 @@ function reset() {
   statusEl.textContent = "Swipe or use arrow keys";
 }
 
-function input(dir) {
+function input(dir: Dir) {
   if (state === "over") return;
   if (state === "ready") {
     state = "play";
@@ -52,7 +72,7 @@ function gameOver() {
   const s = wasm.score();
   if (s > best) {
     best = s;
-    localStorage.setItem("snek-best", best);
+    localStorage.setItem("snek-best", String(best));
     counter(bestEl, best);
   }
   statusEl.textContent = "Game over · tap or press Space";
@@ -70,7 +90,7 @@ addEventListener("keydown", (e) => {
 
 // Swipe: each 24px of travel along the dominant axis is one turn,
 // so a single drag can chain turns without lifting the finger.
-let touch = null;
+let touch: { x: number; y: number; moved: boolean } | null = null;
 addEventListener("pointerdown", (e) => {
   touch = { x: e.clientX, y: e.clientY, moved: false };
 });
@@ -113,7 +133,7 @@ function draw() {
   }
 }
 
-function frame(t) {
+function frame(t: number) {
   acc += Math.min(t - last, 250); // don't fast-forward after a background tab
   last = t;
   if (state !== "play") acc = 0;
