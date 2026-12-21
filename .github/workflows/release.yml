@@ -1,0 +1,51 @@
+name: Release
+
+# Push a tag vX.Y.Z (matching the versions in packages/snek-wasm/package.json
+# and crates/snek/Cargo.toml) to publish a GitHub Release with the npm tarball
+# and the built wasm attached.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check tag matches package versions
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          npm_v=$(node -p 'require("./packages/snek-wasm/package.json").version')
+          cargo_v=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/snek/Cargo.toml)
+          echo "tag $v · package.json $npm_v · Cargo.toml $cargo_v"
+          if [ "$v" != "$npm_v" ] || [ "$v" != "$cargo_v" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($npm_v) and Cargo.toml ($cargo_v). Bump both, commit, then tag."
+            exit 1
+          fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: make test pack
+
+      - name: Create release with assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tgz="packages/snek-wasm/snek-wasm-$VERSION.tgz"
+          wasm="snek-$VERSION.wasm"
+          cp target/wasm32-unknown-unknown/release/snek.wasm "$wasm"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$tgz" "$wasm" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$tgz" "$wasm" \
+              --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+          fi

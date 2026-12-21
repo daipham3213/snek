@@ -38,6 +38,19 @@ make clean     # remove all build output
 
 Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml): it runs the tests, builds the demo and publishes it to GitHub Pages. To turn this on, set **Settings → Pages → Source** to **GitHub Actions** in the repository. The demo uses relative paths, so it works under `/<repo-name>/`.
 
+## Release
+
+1. Set the same version in `packages/snek-wasm/package.json` and `crates/snek/Cargo.toml`, and commit it to `main`.
+2. Tag that commit and push the tag:
+   ```sh
+   git tag v0.2.0 && git push origin v0.2.0
+   ```
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) checks that the tag matches both versions, runs the tests and creates a GitHub Release with two files attached:
+
+- `snek-wasm-<version>.tgz`, the npm package. Install it with `npm i https://github.com/daipham3213/snek/releases/download/v<version>/snek-wasm-<version>.tgz`
+- `snek-<version>.wasm`, the game core built from Rust
+
 ## License
 
 [MIT](LICENSE)
