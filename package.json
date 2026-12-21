@@ -1,0 +1,13 @@
+{
+  "name": "snek",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite web",
+    "build": "vite build web --outDir ../dist --emptyOutDir",
+    "preview": "vite preview web --outDir ../dist"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}
