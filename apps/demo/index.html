@@ -6,24 +6,79 @@
     <meta name="theme-color" content="#141614" />
     <title>Snek</title>
     <style>
+      :root {
+        --bg: #141614;
+        --fg: #e4e7e1;
+        --fg-2: #9aa196;
+        --raised: #232723;
+      }
+      /* the page follows the game's theme: mux0.dev's amber phosphor */
+      :root:has(snek-game[theme="pixel"]) {
+        --bg: #0d0a05;
+        --fg: #ffb000;
+        --fg-2: #c98a1a;
+        --raised: #2a1d06;
+        font-synthesis: none;
+      }
       html, body { height: 100%; margin: 0; }
       body {
-        background: #141614;
-        color: #e4e7e1;
+        background: var(--bg);
+        color: var(--fg);
         font: 400 14px/1.4 system-ui, sans-serif;
         display: grid;
         place-items: center;
         overscroll-behavior: none;
       }
+      :root:has(snek-game[theme="pixel"]) body { font: 400 11px/16px "Departure Mono", ui-monospace, monospace; }
       main { display: grid; gap: 16px; width: min(92vw, calc(100dvh - 160px), 560px); }
+      header { display: flex; justify-content: space-between; align-items: center; }
       h1 { margin: 0; font-size: 16px; font-weight: 500; }
+      :root:has(snek-game[theme="pixel"]) h1 { font-size: inherit; }
+
+      [role="group"] { display: flex; gap: 4px; }
+      button {
+        font: inherit;
+        color: var(--fg-2);
+        background: none;
+        border: 0;
+        border-radius: 8px;
+        padding: 4px 10px;
+        cursor: pointer;
+        transition: color 120ms, background-color 120ms;
+      }
+      button:hover { color: var(--fg); }
+      button[aria-pressed="true"] { color: var(--fg); background: var(--raised); }
+      button:focus-visible { outline: 1px solid var(--fg-2); outline-offset: 2px; }
+      /* pixel: square, inverse amber when picked, no fades */
+      :root:has(snek-game[theme="pixel"]) button { border-radius: 0; padding: 0 4px; transition: none; }
+      :root:has(snek-game[theme="pixel"]) button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
     </style>
   </head>
   <body>
     <main>
-      <h1>Snek</h1>
+      <header>
+        <h1>Snek</h1>
+        <div role="group" aria-label="Theme">
+          <button type="button" value="" aria-pressed="true">Default</button>
+          <button type="button" value="pixel" aria-pressed="false">Pixel</button>
+        </div>
+      </header>
       <snek-game autofocus></snek-game>
     </main>
-    <script type="module">import "snek-wasm";</script>
+    <script type="module">
+      import "snek-wasm";
+      import "@fontsource/departure-mono";
+
+      const game = document.querySelector("snek-game");
+      const buttons = document.querySelectorAll("[role=group] button");
+      for (const b of buttons) {
+        b.addEventListener("click", () => {
+          b.value ? game.setAttribute("theme", b.value) : game.removeAttribute("theme");
+          for (const o of buttons) o.setAttribute("aria-pressed", String(o === b));
+          document.querySelector("meta[name=theme-color]").content = b.value ? "#0d0a05" : "#141614";
+          game.focus(); // keep the arrow keys on the board
+        });
+      }
+    </script>
   </body>
 </html>

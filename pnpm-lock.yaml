@@ -187,6 +187,9 @@ importers:
 
   apps/demo:
     dependencies:
+      '@fontsource/departure-mono':
+        specifier: ^5.2.2
+        version: 5.2.2
       snek-wasm:
         specifier: workspace:*
         version: link:../../packages/snek-wasm
@@ -205,6 +208,9 @@ importers:
         version: 8.4.4
 
 packages:
+
+  '@fontsource/departure-mono@5.2.2':
+    resolution: {integrity: sha512-P0rjcBES8Z8PoARaNOaIEc68ReTV+7Ed7qOOhrA0zlKLuVlRONzLKxV0Q1zjS+TjJXSON+OQtOBoEmKYbS/e7g==}
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -609,6 +615,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@fontsource/departure-mono@5.2.2': {}
 
   '@oxc-project/types@0.163.0': {}
 

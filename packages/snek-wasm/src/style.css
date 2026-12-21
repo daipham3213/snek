@@ -8,6 +8,7 @@
   --snek-snake: #8fb070;
   --snek-head: #b9d49c;
   --snek-food: #e4e7e1;
+  --snek-radius: 0.12; /* cell corner, as a fraction of a cell */
   --snek-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
   display: grid;
@@ -36,20 +37,90 @@ dd {
 /* leading zeros read as unlit segments */
 dd .off { color: var(--snek-text-3); }
 
-canvas {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
+/* the board clips the overlay, so ::part(board) radius applies to both */
+.board {
+  position: relative;
+  overflow: hidden;
   background: var(--snek-bg);
   border: 1px solid var(--snek-line);
   border-radius: 14px;
 }
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
 
 /* focused = receives the arrow keys */
-:host(:focus-visible) canvas { border-color: var(--snek-snake); }
+:host(:focus-visible) .board { border-color: var(--snek-snake); }
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  background: color-mix(in srgb, var(--snek-bg) 88%, transparent);
+  pointer-events: none;
+  animation: snek-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.over[hidden] { display: none; }
+.over-title { color: var(--snek-text-2); }
+.over-score {
+  font: 500 48px/1 var(--snek-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.over-score .off, .over-best .off { color: var(--snek-text-3); }
+.over-best { color: var(--snek-text-2); font-variant-numeric: tabular-nums; }
+.over-best > span { font-family: var(--snek-mono); }
+.over-best .new { color: var(--snek-head); font-family: inherit; }
+.over-hint { margin-top: 16px; color: var(--snek-text-3); }
+
+@keyframes snek-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .over { animation: none; }
+}
 
 .status {
   color: var(--snek-text-2);
   text-align: center;
   min-height: 20px;
 }
+
+/*
+ * theme="pixel": the amber phosphor screen of mux0.dev. Monochrome amber,
+ * Departure Mono on its 11px grid (the page loads the font), square corners,
+ * states snap instead of fading. Scanlines are left to the host's CRT.
+ */
+:host([theme="pixel"]) {
+  --snek-bg: #0d0a05;
+  --snek-line: color-mix(in oklab, #ffb000 18%, transparent);
+  --snek-text: #ffb000;
+  --snek-text-2: #c98a1a;
+  --snek-text-3: #6b5426;
+  --snek-ghost: #181107;
+  --snek-snake: #c98a1a;
+  --snek-head: #ffb000;
+  --snek-food: #ffb000;
+  --snek-radius: 0;
+  --snek-mono: "Departure Mono", ui-monospace, monospace;
+
+  font: 400 11px/16px var(--snek-mono);
+  font-synthesis: none;
+}
+:host([theme="pixel"]) dt { font-size: 11px; }
+:host([theme="pixel"]) dd { font-size: 22px; letter-spacing: 0; }
+:host([theme="pixel"]) .board { border-radius: 0; }
+:host([theme="pixel"]) .over { animation: none; }
+/* inverse amber, like a selected line on the terminal */
+:host([theme="pixel"]) .over-title {
+  padding: 0 4px;
+  background: var(--snek-text);
+  color: var(--snek-bg);
+}
+:host([theme="pixel"]) .over-score { font-size: 44px; letter-spacing: 0; }
