@@ -19,6 +19,8 @@ Importing the package registers `<snek-game>`. Size the element and the board fi
 
 Arrow keys and WASD work while the game is focused; click it or Tab to it. Swipes work on touch screens. When the snake dies the board shows the score and best; tap or press Space to play again.
 
+The game plays short synthesized sounds for start, eat, game over and a new best. They begin with the player's first key or swipe, as browsers require. Add `muted` to silence them.
+
 ### React 19+
 
 ```tsx
@@ -59,6 +61,7 @@ game.destroy(); // call this when the host is removed
 | `storage-key` | `storageKey` | `"snek-best"` | localStorage key for the best score. `""` on the element, or `null` for `mount`, keeps it in memory only |
 | `tick-ms` | `tickMs` | `125` | Milliseconds per move |
 | `theme` | | | `"pixel"` for the pixel theme, see [Theming](#theming). With `mount`, set the attribute on the host |
+| `muted` | | | Present = no sound. Works at any time. With `mount`, set the attribute on the host |
 
 Element and game object: `score`, `best` (read only), `reset()`. `mount()` also returns `destroy()`.
 
@@ -91,6 +94,7 @@ snek-game {
   --snek-text-3: #5d635a;  /* unlit leading zeros */
   --snek-line: rgb(228 231 225 / 0.08);
   --snek-radius: 0.12;     /* cell corners, as a fraction of a cell */
+  --snek-wave: triangle;   /* sound: sine, triangle, square (pixel) or sawtooth */
   --snek-mono: ui-monospace, monospace;
 }
 snek-game::part(board) { border-radius: 4px; }

@@ -1,5 +1,6 @@
 import wasmUrl from "./snek.wasm?url";
 import css from "./style.css?inline";
+import { sfx, unlock } from "./sound";
 
 // Mirrors the extern "C" functions in ../../src/lib.rs.
 interface Exports {
@@ -101,6 +102,10 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
   const ac = new AbortController();
   const on = <K extends keyof HTMLElementEventMap>(type: K, fn: (e: HTMLElementEventMap[K]) => void) =>
     host.addEventListener(type, fn, { signal: ac.signal });
+  // `muted` is read on every sound, so the attribute works live
+  const play = (fn: (wave: OscillatorType) => void) => {
+    if (!host.hasAttribute("muted")) fn(style.getPropertyValue("--snek-wave").trim() as OscillatorType);
+  };
   const emit = (type: string, detail: object) =>
     host.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
 
@@ -132,9 +137,11 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
 
   function input(dir: Dir) {
     if (state === "over") return;
+    if (!host.hasAttribute("muted")) unlock(); // inside the gesture: the browser's autoplay rule
     if (state === "ready") {
       state = "play";
       statusEl.textContent = "";
+      play(sfx.start);
     }
     wasm.turn(dir);
   }
@@ -156,6 +163,8 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
     }
     statusEl.textContent = "";
     overEl.hidden = false;
+    play(sfx.die);
+    if (beat) play(sfx.best);
     emit("snek-over", { score, best } satisfies SnekOverDetail);
   }
 
@@ -232,6 +241,7 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
         gameOver();
       } else if (r === ATE) {
         counter(scoreEl, wasm.score());
+        play((wave) => sfx.eat(wave, wasm.score()));
         emit("snek-score", { score: wasm.score() } satisfies SnekScoreDetail);
       }
     }

@@ -9,6 +9,7 @@
   --snek-head: #b9d49c;
   --snek-food: #e4e7e1;
   --snek-radius: 0.12; /* cell corner, as a fraction of a cell */
+  --snek-wave: triangle; /* sound: sine, triangle, square or sawtooth */
   --snek-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
   display: grid;
@@ -108,6 +109,7 @@ canvas {
   --snek-head: #ffb000;
   --snek-food: #ffb000;
   --snek-radius: 0;
+  --snek-wave: square; /* chiptune */
   --snek-mono: "Departure Mono", ui-monospace, monospace;
 
   font: 400 11px/16px var(--snek-mono);
