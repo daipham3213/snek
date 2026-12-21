@@ -1,34 +1,36 @@
-WASM := web/src/snek.wasm
+LIB := packages/snek-wasm
+DEMO := apps/demo
+WASM := $(LIB)/src/snek.wasm
 TARGET := wasm32-unknown-unknown
 
 .PHONY: dev build demo preview pack test clean
 
-dev: $(WASM) web/node_modules            ## demo page with HMR
-	pnpm -C web dev
+dev: $(WASM) node_modules                ## demo with hot reload (library from source)
+	pnpm --filter demo dev
 
-build: $(WASM) web/node_modules          ## library → web/dist
-	pnpm -C web build
+build: $(WASM) node_modules              ## library → packages/snek-wasm/dist
+	pnpm --filter snek-wasm build
 
-demo: $(WASM) web/node_modules           ## demo page → web/dist-demo (Pages)
-	pnpm -C web build:demo
+demo: build                              ## demo → apps/demo/dist (Pages)
+	pnpm --filter demo build
 
 preview: demo
-	pnpm -C web preview
+	pnpm --filter demo preview
 
-pack: build                              ## npm tarball → web/snek-wasm-<version>.tgz
-	cd web && pnpm pack
+pack: build                              ## npm tarball → packages/snek-wasm/snek-wasm-<version>.tgz
+	cd $(LIB) && pnpm pack
 
 test:
 	cargo test
 
-$(WASM): Cargo.toml $(wildcard src/*.rs)
-	cargo build --release --target $(TARGET)
+$(WASM): Cargo.toml $(wildcard crates/snek/Cargo.toml crates/snek/src/*.rs)
+	cargo build --release --target $(TARGET) -p snek
 	cp target/$(TARGET)/release/snek.wasm $@
 
-web/node_modules: web/package.json
-	pnpm -C web install
+node_modules: package.json pnpm-workspace.yaml $(LIB)/package.json $(DEMO)/package.json
+	pnpm install
 	@touch $@
 
 clean:
 	cargo clean
-	rm -rf $(WASM) web/dist web/dist-demo web/node_modules web/*.tgz
+	rm -rf $(WASM) $(LIB)/dist $(LIB)/*.tgz $(DEMO)/dist node_modules $(LIB)/node_modules $(DEMO)/node_modules

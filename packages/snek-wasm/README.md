@@ -89,9 +89,9 @@ snek-game::part(board) { border-radius: 4px; }
 Run from the repo root. You need Rust with the `wasm32-unknown-unknown` target, and pnpm.
 
 ```sh
-make dev     # demo page with hot reload
+make dev     # demo (apps/demo) with hot reload, library from source
 make test    # Rust game logic tests
-make build   # library → web/dist
-make pack    # npm tarball → web/snek-wasm-<version>.tgz
-make demo    # demo page → web/dist-demo (deployed to GitHub Pages)
+make build   # library → packages/snek-wasm/dist
+make pack    # npm tarball → packages/snek-wasm/snek-wasm-<version>.tgz
+make demo    # demo → apps/demo/dist (deployed to GitHub Pages)
 ```

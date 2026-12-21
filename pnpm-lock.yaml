@@ -183,7 +183,19 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  apps/demo:
+    dependencies:
+      snek-wasm:
+        specifier: workspace:*
+        version: link:../../packages/snek-wasm
+    devDependencies:
+      vite:
+        specifier: ^8.4.3
+        version: 8.4.4
+
+  packages/snek-wasm:
     devDependencies:
       typescript:
         specifier: ~7.0.2

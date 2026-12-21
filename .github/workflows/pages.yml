@@ -21,17 +21,14 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup target add wasm32-unknown-unknown
       - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: web/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
       - run: make test demo
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist-demo
+          path: apps/demo/dist
 
   deploy:
     needs: build

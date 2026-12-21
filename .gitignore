@@ -1,2 +1,9 @@
 /target
 /notes
+node_modules
+dist
+*.tgz
+*.log
+.DS_Store
+# built by make from crates/snek
+packages/snek-wasm/src/snek.wasm
