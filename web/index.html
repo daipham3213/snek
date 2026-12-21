@@ -5,19 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#141614" />
     <title>Snek</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: #141614;
+        color: #e4e7e1;
+        font: 400 14px/1.4 system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+        overscroll-behavior: none;
+      }
+      main { display: grid; gap: 16px; width: min(92vw, calc(100dvh - 160px), 560px); }
+      h1 { margin: 0; font-size: 16px; font-weight: 500; }
+    </style>
   </head>
   <body>
     <main>
-      <header>
-        <span class="name">Snek</span>
-        <dl>
-          <div><dt>Score</dt><dd id="score"></dd></div>
-          <div><dt>Best</dt><dd id="best"></dd></div>
-        </dl>
-      </header>
-      <canvas id="board" role="img" aria-label="Snake board"></canvas>
-      <p id="status" aria-live="polite">Swipe or use arrow keys</p>
+      <h1>Snek</h1>
+      <snek-game autofocus></snek-game>
     </main>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/index.ts"></script>
   </body>
 </html>

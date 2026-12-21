@@ -1,72 +1,55 @@
-:root {
-  --bg: #141614;
-  --surface: #1b1e1b;
-  --line: rgb(228 231 225 / 0.08);
-  --text: #e4e7e1;
-  --text-2: #9aa196;
-  --text-3: #5d635a;
-  --snake: #8fb070;
-  --head: #b9d49c;
-  --food: #e4e7e1;
-  --ghost: rgb(228 231 225 / 0.035);
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --board: min(92vw, calc(100dvh - 160px), 560px);
-}
+:host {
+  --snek-bg: #1b1e1b;
+  --snek-line: rgb(228 231 225 / 0.08);
+  --snek-text: #e4e7e1;
+  --snek-text-2: #9aa196;
+  --snek-text-3: #5d635a;
+  --snek-ghost: rgb(228 231 225 / 0.035);
+  --snek-snake: #8fb070;
+  --snek-head: #b9d49c;
+  --snek-food: #e4e7e1;
+  --snek-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
-* { box-sizing: border-box; margin: 0; }
-
-html, body { height: 100%; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font: 400 14px/1.4 system-ui, sans-serif;
   display: grid;
-  place-items: center;
-  /* the whole page is the swipe surface */
+  gap: 16px;
+  color: var(--snek-text);
+  font: 400 14px/1.4 system-ui, sans-serif;
+  outline: none;
+  /* swipes steer the snake instead of scrolling the page */
   touch-action: none;
-  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-main {
-  width: var(--board);
-  display: grid;
-  gap: 16px;
-}
+* { box-sizing: border-box; margin: 0; }
 
-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-}
-
-.name { font-size: 16px; font-weight: 500; }
-
-dl { display: flex; gap: 24px; }
-dl div { display: grid; justify-items: end; gap: 2px; }
-dt { color: var(--text-2); font-size: 12px; }
+dl { display: flex; justify-content: space-between; }
+dl div { display: grid; gap: 2px; }
+dl div:last-child { justify-items: end; }
+dt { color: var(--snek-text-2); font-size: 12px; }
 dd {
-  font: 500 24px/1 var(--mono);
+  font: 500 24px/1 var(--snek-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
 /* leading zeros read as unlit segments */
-dd .off { color: var(--text-3); }
+dd .off { color: var(--snek-text-3); }
 
 canvas {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--snek-bg);
+  border: 1px solid var(--snek-line);
   border-radius: 14px;
 }
 
-#status {
-  color: var(--text-2);
+/* focused = receives the arrow keys */
+:host(:focus-visible) canvas { border-color: var(--snek-snake); }
+
+.status {
+  color: var(--snek-text-2);
   text-align: center;
   min-height: 20px;
 }

@@ -28,10 +28,10 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
-      - run: make test build
+      - run: make test demo
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist
+          path: web/dist-demo
 
   deploy:
     needs: build
