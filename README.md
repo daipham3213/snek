@@ -37,3 +37,7 @@ make clean     # remove all build output
 ## Deploy
 
 Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml): it runs the tests, builds the demo and publishes it to GitHub Pages. To turn this on, set **Settings → Pages → Source** to **GitHub Actions** in the repository. The demo uses relative paths, so it works under `/<repo-name>/`.
+
+## License
+
+[MIT](LICENSE)

@@ -95,3 +95,7 @@ make build   # library → packages/snek-wasm/dist
 make pack    # npm tarball → packages/snek-wasm/snek-wasm-<version>.tgz
 make demo    # demo → apps/demo/dist (deployed to GitHub Pages)
 ```
+
+## License
+
+MIT

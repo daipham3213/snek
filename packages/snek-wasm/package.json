@@ -9,6 +9,7 @@
     "web-component",
     "custom-element"
   ],
+  "license": "MIT",
   "type": "module",
   "files": [
     "dist",
