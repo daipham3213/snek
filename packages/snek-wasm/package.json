@@ -1,6 +1,6 @@
 {
   "name": "snek-wasm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Snake game as a web component, with the game logic in Rust/WebAssembly (bundled)",
   "keywords": [
     "snake",
