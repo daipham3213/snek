@@ -10,6 +10,7 @@ declare module "react" {
         "storage-key"?: string;
         "tick-ms"?: number | string;
         theme?: "pixel";
+        muted?: boolean;
         "onsnek-score"?: (e: CustomEvent<SnekScoreDetail>) => void;
         "onsnek-over"?: (e: CustomEvent<SnekOverDetail>) => void;
       };
