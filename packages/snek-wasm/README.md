@@ -17,7 +17,7 @@ Importing the package registers `<snek-game>`. Size the element and the board fi
 <snek-game style="width: 360px"></snek-game>
 ```
 
-Arrow keys and WASD work while the game is focused; click it or Tab to it. Swipes work on touch screens. After game over, tap or press Space to restart.
+Arrow keys and WASD work while the game is focused; click it or Tab to it. Swipes work on touch screens. When the snake dies the board shows the score and best; tap or press Space to play again.
 
 ### React 19+
 
@@ -58,6 +58,7 @@ game.destroy(); // call this when the host is removed
 | --- | --- | --- | --- |
 | `storage-key` | `storageKey` | `"snek-best"` | localStorage key for the best score. `""` on the element, or `null` for `mount`, keeps it in memory only |
 | `tick-ms` | `tickMs` | `125` | Milliseconds per move |
+| `theme` | | | `"pixel"` for the pixel theme, see [Theming](#theming). With `mount`, set the attribute on the host |
 
 Element and game object: `score`, `best` (read only), `reset()`. `mount()` also returns `destroy()`.
 
@@ -68,7 +69,15 @@ Events (bubble, composed):
 
 ## Theming
 
-Set any of these on the element:
+Two built-in looks: the default, and `theme="pixel"`, an amber phosphor screen with square cells. The attribute can change at any time.
+
+```html
+<snek-game theme="pixel"></snek-game>
+```
+
+The pixel theme uses [Departure Mono](https://departuremono.com) when the page has it loaded (`pnpm add @fontsource/departure-mono`, then `import "@fontsource/departure-mono"`), and falls back to the system monospace.
+
+To make your own, set any of these on the element:
 
 ```css
 snek-game {
@@ -81,6 +90,7 @@ snek-game {
   --snek-text-2: #9aa196;
   --snek-text-3: #5d635a;  /* unlit leading zeros */
   --snek-line: rgb(228 231 225 / 0.08);
+  --snek-radius: 0.12;     /* cell corners, as a fraction of a cell */
   --snek-mono: ui-monospace, monospace;
 }
 snek-game::part(board) { border-radius: 4px; }

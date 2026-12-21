@@ -4,7 +4,8 @@ import { create, load, type SnekGame } from "./game";
 const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
 /**
- * `<snek-game>` — attributes `storage-key` and `tick-ms` are read when it connects.
+ * `<snek-game>` — attributes `storage-key` and `tick-ms` are read when it connects;
+ * `theme="pixel"` switches the look at any time.
  * Events: `snek-score` ({ score }) and `snek-over` ({ score, best }).
  */
 export class SnekGameElement extends Base {

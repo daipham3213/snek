@@ -47,7 +47,15 @@ const TEMPLATE = `<style>${css}</style>
   <div><dt>Score</dt><dd class="score"></dd></div>
   <div><dt>Best</dt><dd class="best"></dd></div>
 </dl>
-<canvas part="board" role="img" aria-label="Snake board"></canvas>
+<div class="board" part="board">
+  <canvas role="img" aria-label="Snake board"></canvas>
+  <div class="over" role="status" hidden>
+    <p class="over-title">Game over</p>
+    <p class="over-score"></p>
+    <p class="over-best"></p>
+    <p class="over-hint">Space or tap to play again</p>
+  </div>
+</div>
 <p class="status" aria-live="polite"></p>`;
 
 // In the library build Vite inlines the wasm as a base64 data: URL, so
@@ -80,6 +88,9 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
   const scoreEl = $<HTMLElement>(".score");
   const bestEl = $<HTMLElement>(".best");
   const statusEl = $<HTMLElement>(".status");
+  const overEl = $<HTMLElement>(".over");
+  const overScoreEl = $<HTMLElement>(".over-score");
+  const overBestEl = $<HTMLElement>(".over-best");
   const style = getComputedStyle(host); // live, so theme changes apply next frame
   const VARS = ["--snek-ghost", "--snek-snake", "--snek-head", "--snek-food"];
 
@@ -115,6 +126,7 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
     acc = 0;
     counter(scoreEl, 0);
     counter(bestEl, best);
+    overEl.hidden = true;
     statusEl.textContent = "Swipe or use arrow keys";
   }
 
@@ -130,12 +142,20 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
   function gameOver() {
     state = "over";
     const score = wasm.score();
-    if (score > best) {
+    const beat = score > best;
+    if (beat) {
       best = score;
       saveBest();
       counter(bestEl, best);
     }
-    statusEl.textContent = "Game over · tap or press Space";
+    counter(overScoreEl, score);
+    if (beat) overBestEl.innerHTML = `<span class="new">New best</span>`;
+    else {
+      overBestEl.innerHTML = "Best <span></span>";
+      counter(overBestEl.lastElementChild as HTMLElement, best);
+    }
+    statusEl.textContent = "";
+    overEl.hidden = false;
     emit("snek-over", { score, best } satisfies SnekOverDetail);
   }
 
@@ -180,18 +200,22 @@ export function create(module: WebAssembly.Module, host: HTMLElement, opts: Snek
     // Re-create the view each frame: wasm memory may have grown.
     const cells = new Uint8Array(wasm.memory.buffer, wasm.cells_ptr(), W * H);
     const colors = VARS.map((v) => style.getPropertyValue(v).trim());
+    const radius = parseFloat(style.getPropertyValue("--snek-radius")) || 0;
     const pad = canvas.width * 0.03;
     const size = (canvas.width - pad * 2) / W;
     const gap = Math.max(1, size * 0.1);
+    // whole device pixels, so square cells keep hard edges
+    const at = (i: number, inset: number) => Math.round(pad + i * size + inset);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const c = cells[y * W + x];
         ctx.fillStyle = colors[c];
         const inset = c === 3 ? size * 0.18 : gap / 2; // food sits smaller in its cell
+        const x0 = at(x, inset), y0 = at(y, inset);
+        const s = at(x + 1, -inset) - x0;
         ctx.beginPath();
-        ctx.roundRect(pad + x * size + inset, pad + y * size + inset,
-          size - inset * 2, size - inset * 2, size * 0.12);
+        ctx.roundRect(x0, y0, s, s, size * radius);
         ctx.fill();
       }
     }

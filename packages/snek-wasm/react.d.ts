@@ -9,6 +9,7 @@ declare module "react" {
       "snek-game": DetailedHTMLProps<HTMLAttributes<SnekGameElement>, SnekGameElement> & {
         "storage-key"?: string;
         "tick-ms"?: number | string;
+        theme?: "pixel";
         "onsnek-score"?: (e: CustomEvent<SnekScoreDetail>) => void;
         "onsnek-over"?: (e: CustomEvent<SnekOverDetail>) => void;
       };
